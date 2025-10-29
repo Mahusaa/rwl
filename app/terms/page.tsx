@@ -106,7 +106,7 @@ export default function TermsPage() {
               <CardContent className="p-8">
                 <div className="prose prose-neutral max-w-none">
                   <p className="mb-8 text-neutral-600">
-                    Please read these terms and conditions carefully before using Rent with Love's services.
+                    Please read these terms and conditions carefully before using Rent with Love&apos;s services.
                     These terms govern your use of our website and rental services.
                   </p>
 

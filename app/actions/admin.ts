@@ -20,6 +20,9 @@ export async function createProduct(input: CreateProductInput) {
       ? Math.round(((input.originalPrice - input.price) / input.originalPrice) * 100)
       : undefined
 
+    // Calculate total stock from all variants
+    const totalStock = input.variants.reduce((sum, v) => sum + v.stock, 0)
+
     // Create new product
     const newProduct: Product = {
       id: `${Date.now()}`, // In Phase 2: Use UUID from database
@@ -30,12 +33,11 @@ export async function createProduct(input: CreateProductInput) {
       originalPrice: input.originalPrice,
       discountPercentage,
       images: input.images,
-      sizes: input.sizes.map((name) => ({ name, available: true })),
-      colors: input.colors,
+      variants: input.variants,
       type: input.type,
       inner: input.inner,
-      isAvailable: true,
-      stock: input.stock,
+      isAvailable: totalStock > 0,
+      totalStock,
       rentalPeriods: [],
       createdAt: new Date().toISOString(),
     }
@@ -69,12 +71,18 @@ export async function updateProduct(input: UpdateProductInput) {
 
     // Update product
     const existingProduct = mockProducts[productIndex]
+
+    // Calculate total stock if variants are provided
+    const totalStock = input.variants
+      ? input.variants.reduce((sum, v) => sum + v.stock, 0)
+      : existingProduct.totalStock
+
     const updatedProduct: Product = {
       ...existingProduct,
       ...input,
-      sizes: input.sizes
-        ? input.sizes.map((name) => ({ name, available: true }))
-        : existingProduct.sizes,
+      variants: input.variants || existingProduct.variants,
+      totalStock,
+      isAvailable: totalStock > 0,
       discountPercentage:
         input.price && input.originalPrice
           ? Math.round(((input.originalPrice - input.price) / input.originalPrice) * 100)
@@ -136,29 +144,44 @@ export async function createRentalPeriod(input: CreateRentalPeriodInput) {
       return { success: false, error: "Product not found" }
     }
 
-    // Check for conflicts
+    // Check if the variant exists
+    const variant = product.variants.find((v) => v.id === input.variantId)
+    if (!variant) {
+      return { success: false, error: "Variant not found" }
+    }
+
+    // Check for conflicts with this specific variant
     const requestStart = new Date(input.startDate)
     const requestEnd = new Date(input.endDate)
 
     const hasConflict = product.rentalPeriods.some((period) => {
+      if (period.variantId !== input.variantId || period.status !== "active") {
+        return false
+      }
+
       const periodStart = new Date(period.startDate)
       const periodEnd = new Date(period.endDate)
 
       return (
-        period.status === "active" &&
-        ((requestStart >= periodStart && requestStart <= periodEnd) ||
-          (requestEnd >= periodStart && requestEnd <= periodEnd) ||
-          (requestStart <= periodStart && requestEnd >= periodEnd))
+        (requestStart >= periodStart && requestStart <= periodEnd) ||
+        (requestEnd >= periodStart && requestEnd <= periodEnd) ||
+        (requestStart <= periodStart && requestEnd >= periodEnd)
       )
     })
 
     if (hasConflict) {
-      return { success: false, error: "This date range conflicts with existing rental" }
+      return { success: false, error: "This date range conflicts with existing rental for this variant" }
+    }
+
+    // Check if variant has stock
+    if (variant.stock <= 0) {
+      return { success: false, error: "This variant is out of stock" }
     }
 
     // Create rental period
     const newRentalPeriod: RentalPeriod = {
       id: `r${Date.now()}`,
+      variantId: input.variantId,
       startDate: input.startDate,
       endDate: input.endDate,
       renterId: input.renterId,
@@ -170,10 +193,11 @@ export async function createRentalPeriod(input: CreateRentalPeriodInput) {
     // await db.insert(rentalPeriods).values(newRentalPeriod)
     product.rentalPeriods.push(newRentalPeriod)
 
-    // Update product availability if all stock is rented
-    if (product.rentalPeriods.filter((p) => p.status === "active").length >= product.stock) {
-      product.isAvailable = false
-    }
+    // Update variant availability (variant becomes unavailable when rented)
+    variant.isAvailable = false
+
+    // Update product availability if all variants are unavailable
+    product.isAvailable = product.variants.some((v) => v.isAvailable && v.stock > 0)
 
     // Revalidate pages
     revalidatePath("/products")
@@ -204,9 +228,20 @@ export async function updateRentalPeriodStatus(
       if (rentalPeriod) {
         rentalPeriod.status = status
 
-        // Update product availability
-        const activeRentals = product.rentalPeriods.filter((p) => p.status === "active").length
-        product.isAvailable = activeRentals < product.stock && product.stock > 0
+        // Update variant availability if rental is completed or cancelled
+        if (status === "completed" || status === "cancelled") {
+          const variant = product.variants.find((v) => v.id === rentalPeriod.variantId)
+          if (variant && variant.stock > 0) {
+            // Check if there are any other active rentals for this variant
+            const hasActiveRentals = product.rentalPeriods.some(
+              (p) => p.variantId === variant.id && p.status === "active" && p.id !== rentalPeriodId
+            )
+            variant.isAvailable = !hasActiveRentals
+          }
+        }
+
+        // Update product availability based on variant availability
+        product.isAvailable = product.variants.some((v) => v.isAvailable && v.stock > 0)
 
         updated = true
         break
@@ -243,11 +278,21 @@ export async function deleteRentalPeriod(rentalPeriodId: string) {
       const index = product.rentalPeriods.findIndex((p) => p.id === rentalPeriodId)
 
       if (index !== -1) {
+        const rentalPeriod = product.rentalPeriods[index]
         product.rentalPeriods.splice(index, 1)
 
-        // Update product availability
-        const activeRentals = product.rentalPeriods.filter((p) => p.status === "active").length
-        product.isAvailable = activeRentals < product.stock && product.stock > 0
+        // Update variant availability
+        const variant = product.variants.find((v) => v.id === rentalPeriod.variantId)
+        if (variant && variant.stock > 0) {
+          // Check if there are any other active rentals for this variant
+          const hasActiveRentals = product.rentalPeriods.some(
+            (p) => p.variantId === variant.id && p.status === "active"
+          )
+          variant.isAvailable = !hasActiveRentals
+        }
+
+        // Update product availability based on variant availability
+        product.isAvailable = product.variants.some((v) => v.isAvailable && v.stock > 0)
 
         deleted = true
         break

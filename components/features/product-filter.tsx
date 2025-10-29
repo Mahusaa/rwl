@@ -39,11 +39,8 @@ export default function ProductFilter({
 
   // Sync local filters with props, but avoid unnecessary updates
   useEffect(() => {
-    const filtersChanged = JSON.stringify(localFilters) !== JSON.stringify(filters)
-    if (filtersChanged) {
-      setLocalFilters(filters)
-    }
-  }, [filters]) // Removed localFilters from deps to prevent loops
+    setLocalFilters(filters)
+  }, [filters])
 
   // Only update price range from props when not actively dragging
   useEffect(() => {
@@ -157,236 +154,234 @@ export default function ProductFilter({
   // Check if there are unapplied changes
   const hasUnappliedChanges = JSON.stringify(localFilters) !== JSON.stringify(filters)
 
-  const FilterContent = () => {
-    return (
-      <div className="space-y-4">
-        {/* Clear Filters */}
-        {hasActiveFilters && (
-          <Button
-            variant="outline"
-            onClick={clearFilters}
-            className="w-full"
-            size="sm"
-          >
-            <X className="mr-2 h-4 w-4" />
-            Clear All
-          </Button>
-        )}
-
-        {/* Availability - Always visible */}
-        <div className="flex items-center space-x-2 rounded-md border p-3">
-          <Checkbox
-            id="available"
-            checked={localFilters.showAvailableOnly || false}
-            onCheckedChange={handleAvailabilityToggle}
-          />
-          <Label htmlFor="available" className="cursor-pointer text-sm">
-            Available Only
-          </Label>
-        </div>
-
-        {/* Product Type */}
-        <Collapsible
-          open={openSections.includes("type")}
-          onOpenChange={() => toggleSection("type")}
-        >
-          <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
-            <span className="font-semibold text-sm">Category</span>
-            <ChevronDown className={cn(
-              "h-4 w-4 transition-transform",
-              openSections.includes("type") && "rotate-180"
-            )} />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2 space-y-2 px-1">
-            {filterOptions.types.map((type) => (
-              <div key={type} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`type-${type}`}
-                  checked={localFilters.types?.includes(type) || false}
-                  onCheckedChange={() => handleTypeToggle(type)}
-                />
-                <Label htmlFor={`type-${type}`} className="cursor-pointer text-sm">
-                  {type}
-                </Label>
-              </div>
-            ))}
-          </CollapsibleContent>
-        </Collapsible>
-
-        {/* Price Range */}
-        <Collapsible
-          open={openSections.includes("price")}
-          onOpenChange={() => toggleSection("price")}
-        >
-          <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
-            <span className="font-semibold text-sm">Price Range</span>
-            <ChevronDown className={cn(
-              "h-4 w-4 transition-transform",
-              openSections.includes("price") && "rotate-180"
-            )} />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2 space-y-3 px-3">
-            <Slider
-              min={filterOptions.priceRange.min}
-              max={filterOptions.priceRange.max}
-              step={10000}
-              value={priceRange}
-              onValueChange={handlePriceChange}
-              onValueCommit={handlePriceCommit}
-              className="w-full"
-            />
-            <div className="flex justify-between text-xs text-neutral-600">
-              <span>Rp {priceRange[0].toLocaleString("id-ID")}</span>
-              <span>Rp {priceRange[1].toLocaleString("id-ID")}</span>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-
-        {/* Size */}
-        <Collapsible
-          open={openSections.includes("size")}
-          onOpenChange={() => toggleSection("size")}
-        >
-          <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
-            <span className="font-semibold text-sm">Size</span>
-            <ChevronDown className={cn(
-              "h-4 w-4 transition-transform",
-              openSections.includes("size") && "rotate-180"
-            )} />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2 px-1">
-            <div className="flex flex-wrap gap-2">
-              {filterOptions.sizes.map((size) => (
-                <button
-                  key={size}
-                  onClick={() => handleSizeToggle(size)}
-                  className={cn(
-                    "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-                    localFilters.sizes?.includes(size)
-                      ? "border-neutral-900 bg-neutral-900 text-white"
-                      : "border-neutral-300 bg-white text-neutral-900 hover:border-neutral-400"
-                  )}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-
-        {/* Brand */}
-        <Collapsible
-          open={openSections.includes("brand")}
-          onOpenChange={() => toggleSection("brand")}
-        >
-          <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
-            <span className="font-semibold text-sm">Brand</span>
-            <ChevronDown className={cn(
-              "h-4 w-4 transition-transform",
-              openSections.includes("brand") && "rotate-180"
-            )} />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2 space-y-2 px-1">
-            <div className="max-h-48 space-y-2 overflow-y-auto">
-              {filterOptions.brands.map((brand) => (
-                <div key={brand} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={`brand-${brand}`}
-                    checked={localFilters.brands?.includes(brand) || false}
-                    onCheckedChange={() => handleBrandToggle(brand)}
-                  />
-                  <Label htmlFor={`brand-${brand}`} className="cursor-pointer text-sm">
-                    {brand}
-                  </Label>
-                </div>
-              ))}
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-
-        {/* Color */}
-        <Collapsible
-          open={openSections.includes("color")}
-          onOpenChange={() => toggleSection("color")}
-        >
-          <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
-            <span className="font-semibold text-sm">Color</span>
-            <ChevronDown className={cn(
-              "h-4 w-4 transition-transform",
-              openSections.includes("color") && "rotate-180"
-            )} />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2 px-1">
-            <div className="grid grid-cols-3 gap-2">
-              {filterOptions.colors.map((color) => (
-                <button
-                  key={color.name}
-                  onClick={() => handleColorToggle(color.name)}
-                  className="group flex flex-col items-center gap-1.5"
-                  title={color.name}
-                >
-                  <div
-                    className={cn(
-                      "h-9 w-9 rounded-full border-2 transition-all",
-                      localFilters.colors?.includes(color.name)
-                        ? "scale-110 border-neutral-900 ring-2 ring-neutral-900 ring-offset-2"
-                        : "border-neutral-300 group-hover:border-neutral-400"
-                    )}
-                    style={{ backgroundColor: color.hexCode }}
-                  />
-                  <span className="text-xs text-neutral-600 text-center leading-tight">{color.name}</span>
-                </button>
-              ))}
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-
-        {/* Inner Type */}
-        <Collapsible
-          open={openSections.includes("inner")}
-          onOpenChange={() => toggleSection("inner")}
-        >
-          <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
-            <span className="font-semibold text-sm">Hijab Friendly</span>
-            <ChevronDown className={cn(
-              "h-4 w-4 transition-transform",
-              openSections.includes("inner") && "rotate-180"
-            )} />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2 space-y-2 px-1">
-            {filterOptions.innerTypes.map((inner) => (
-              <div key={inner} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`inner-${inner}`}
-                  checked={localFilters.inner?.includes(inner) || false}
-                  onCheckedChange={() => handleInnerToggle(inner)}
-                />
-                <Label htmlFor={`inner-${inner}`} className="cursor-pointer text-sm">
-                  {inner}
-                </Label>
-              </div>
-            ))}
-          </CollapsibleContent>
-        </Collapsible>
-
-        {/* Apply Filters Button */}
+  const filterContent = (
+    <div className="space-y-4">
+      {/* Clear Filters */}
+      {hasActiveFilters && (
         <Button
-          onClick={applyFilters}
+          variant="outline"
+          onClick={clearFilters}
           className="w-full"
-          disabled={!hasUnappliedChanges}
-          style={{ backgroundColor: hasUnappliedChanges ? 'var(--brand-peachy)' : undefined, color: hasUnappliedChanges ? 'white' : undefined }}
+          size="sm"
         >
-          {hasUnappliedChanges ? 'Apply Filters' : 'No Changes'}
+          <X className="mr-2 h-4 w-4" />
+          Clear All
         </Button>
+      )}
+
+      {/* Availability - Always visible */}
+      <div className="flex items-center space-x-2 rounded-md border p-3">
+        <Checkbox
+          id="available"
+          checked={localFilters.showAvailableOnly || false}
+          onCheckedChange={handleAvailabilityToggle}
+        />
+        <Label htmlFor="available" className="cursor-pointer text-sm">
+          Available Only
+        </Label>
       </div>
-    )
-  }
+
+      {/* Product Type */}
+      <Collapsible
+        open={openSections.includes("type")}
+        onOpenChange={() => toggleSection("type")}
+      >
+        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
+          <span className="font-semibold text-sm">Category</span>
+          <ChevronDown className={cn(
+            "h-4 w-4 transition-transform",
+            openSections.includes("type") && "rotate-180"
+          )} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2 space-y-2 px-1">
+          {filterOptions.types.map((type) => (
+            <div key={type} className="flex items-center space-x-2">
+              <Checkbox
+                id={`type-${type}`}
+                checked={localFilters.types?.includes(type) || false}
+                onCheckedChange={() => handleTypeToggle(type)}
+              />
+              <Label htmlFor={`type-${type}`} className="cursor-pointer text-sm">
+                {type}
+              </Label>
+            </div>
+          ))}
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Price Range */}
+      <Collapsible
+        open={openSections.includes("price")}
+        onOpenChange={() => toggleSection("price")}
+      >
+        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
+          <span className="font-semibold text-sm">Price Range</span>
+          <ChevronDown className={cn(
+            "h-4 w-4 transition-transform",
+            openSections.includes("price") && "rotate-180"
+          )} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2 space-y-3 px-3">
+          <Slider
+            min={filterOptions.priceRange.min}
+            max={filterOptions.priceRange.max}
+            step={10000}
+            value={priceRange}
+            onValueChange={handlePriceChange}
+            onValueCommit={handlePriceCommit}
+            className="w-full"
+          />
+          <div className="flex justify-between text-xs text-neutral-600">
+            <span>Rp {priceRange[0].toLocaleString("id-ID")}</span>
+            <span>Rp {priceRange[1].toLocaleString("id-ID")}</span>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Size */}
+      <Collapsible
+        open={openSections.includes("size")}
+        onOpenChange={() => toggleSection("size")}
+      >
+        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
+          <span className="font-semibold text-sm">Size</span>
+          <ChevronDown className={cn(
+            "h-4 w-4 transition-transform",
+            openSections.includes("size") && "rotate-180"
+          )} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2 px-1">
+          <div className="flex flex-wrap gap-2">
+            {filterOptions.sizes.map((size) => (
+              <button
+                key={size}
+                onClick={() => handleSizeToggle(size)}
+                className={cn(
+                  "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
+                  localFilters.sizes?.includes(size)
+                    ? "border-neutral-900 bg-neutral-900 text-white"
+                    : "border-neutral-300 bg-white text-neutral-900 hover:border-neutral-400"
+                )}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Brand */}
+      <Collapsible
+        open={openSections.includes("brand")}
+        onOpenChange={() => toggleSection("brand")}
+      >
+        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
+          <span className="font-semibold text-sm">Brand</span>
+          <ChevronDown className={cn(
+            "h-4 w-4 transition-transform",
+            openSections.includes("brand") && "rotate-180"
+          )} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2 space-y-2 px-1">
+          <div className="max-h-48 space-y-2 overflow-y-auto">
+            {filterOptions.brands.map((brand) => (
+              <div key={brand} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`brand-${brand}`}
+                  checked={localFilters.brands?.includes(brand) || false}
+                  onCheckedChange={() => handleBrandToggle(brand)}
+                />
+                <Label htmlFor={`brand-${brand}`} className="cursor-pointer text-sm">
+                  {brand}
+                </Label>
+              </div>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Color */}
+      <Collapsible
+        open={openSections.includes("color")}
+        onOpenChange={() => toggleSection("color")}
+      >
+        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
+          <span className="font-semibold text-sm">Color</span>
+          <ChevronDown className={cn(
+            "h-4 w-4 transition-transform",
+            openSections.includes("color") && "rotate-180"
+          )} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2 px-1">
+          <div className="grid grid-cols-3 gap-2">
+            {filterOptions.colors.map((color) => (
+              <button
+                key={color.name}
+                onClick={() => handleColorToggle(color.name)}
+                className="group flex flex-col items-center gap-1.5"
+                title={color.name}
+              >
+                <div
+                  className={cn(
+                    "h-9 w-9 rounded-full border-2 transition-all",
+                    localFilters.colors?.includes(color.name)
+                      ? "scale-110 border-neutral-900 ring-2 ring-neutral-900 ring-offset-2"
+                      : "border-neutral-300 group-hover:border-neutral-400"
+                  )}
+                  style={{ backgroundColor: color.hexCode }}
+                />
+                <span className="text-xs text-neutral-600 text-center leading-tight">{color.name}</span>
+              </button>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Inner Type */}
+      <Collapsible
+        open={openSections.includes("inner")}
+        onOpenChange={() => toggleSection("inner")}
+      >
+        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border p-3 hover:bg-neutral-50">
+          <span className="font-semibold text-sm">Hijab Friendly</span>
+          <ChevronDown className={cn(
+            "h-4 w-4 transition-transform",
+            openSections.includes("inner") && "rotate-180"
+          )} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2 space-y-2 px-1">
+          {filterOptions.innerTypes.map((inner) => (
+            <div key={inner} className="flex items-center space-x-2">
+              <Checkbox
+                id={`inner-${inner}`}
+                checked={localFilters.inner?.includes(inner) || false}
+                onCheckedChange={() => handleInnerToggle(inner)}
+              />
+              <Label htmlFor={`inner-${inner}`} className="cursor-pointer text-sm">
+                {inner}
+              </Label>
+            </div>
+          ))}
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Apply Filters Button */}
+      <Button
+        onClick={applyFilters}
+        className="w-full"
+        disabled={!hasUnappliedChanges}
+        style={{ backgroundColor: hasUnappliedChanges ? 'var(--brand-peachy)' : undefined, color: hasUnappliedChanges ? 'white' : undefined }}
+      >
+        {hasUnappliedChanges ? 'Apply Filters' : 'No Changes'}
+      </Button>
+    </div>
+  )
 
   return (
     <>
       {/* Desktop Sidebar */}
       <div className="hidden lg:block">
-        <FilterContent />
+        {filterContent}
       </div>
 
       {/* Mobile Sheet */}
@@ -411,7 +406,7 @@ export default function ProductFilter({
           <SheetHeader className="mb-6">
             <SheetTitle>Filter Products</SheetTitle>
           </SheetHeader>
-          <FilterContent />
+          {filterContent}
         </SheetContent>
       </Sheet>
     </>

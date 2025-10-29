@@ -55,7 +55,7 @@ export default function HowToRentPage() {
             How Renting Works
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-neutral-600">
-            Rent beautiful hijab fashion in 4 simple steps. It's easy, affordable, and sustainable.
+            Rent beautiful hijab fashion in 4 simple steps. It&apos;s easy, affordable, and sustainable.
           </p>
         </div>
       </section>
@@ -103,7 +103,7 @@ export default function HowToRentPage() {
                     </p>
                   </div>
                   <div>
-                    <h3 className="mb-2 text-lg font-semibold text-neutral-900">What's Included</h3>
+                    <h3 className="mb-2 text-lg font-semibold text-neutral-900">What&apos;s Included</h3>
                     <ul className="list-inside list-disc space-y-1 text-neutral-600">
                       <li>Professional cleaning after your rental</li>
                       <li>Quality inspection before and after</li>

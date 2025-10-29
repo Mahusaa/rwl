@@ -27,8 +27,8 @@ import { cn } from "@/lib/utils"
 const rentalFormSchema = z.object({
   productId: z.string().min(1, "Please select a product"),
   variantId: z.string().min(1, "Please select a variant"),
-  startDate: z.date({ required_error: "Start date is required" }),
-  endDate: z.date({ required_error: "End date is required" }),
+  startDate: z.date({ message: "Start date is required" }),
+  endDate: z.date({ message: "End date is required" }),
   renterName: z.string().optional(),
 })
 
@@ -208,7 +208,7 @@ export default function RentalForm({ products, onSuccess }: RentalFormProps) {
           )}
 
           {/* Selected Variant Info */}
-          {selectedVariant && (
+          {selectedVariant && selectedProduct && (
             <div className="rounded-lg border p-3" style={{ borderColor: 'var(--brand-peachy-light)', backgroundColor: '#FAF5F3' }}>
               <p className="text-sm font-semibold" style={{ color: 'var(--brand-charcoal)' }}>
                 Selected Variant:

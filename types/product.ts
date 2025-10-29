@@ -85,7 +85,7 @@ export interface FilterOptions {
 
 export interface AvailabilityCheck {
   productId: string
-  variantId: string // Specific size/color variant
+  variantId?: string // Optional: Specific size/color variant. If not provided, checks all variants.
   startDate: string
   endDate: string
 }

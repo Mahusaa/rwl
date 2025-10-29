@@ -6,11 +6,18 @@ import ProductCard from "@/components/features/product-card"
 import ProductFilter from "@/components/features/product-filter"
 import ProductSort from "@/components/features/product-sort"
 import ProductSearch from "@/components/features/product-search"
-import type { Product, FilterOptions, SortOption } from "@/types/product"
+import type { Product, FilterOptions, SortOption, ProductType, InnerType } from "@/types/product"
 
 interface ProductsClientProps {
   initialProducts: Product[]
-  filterOptions: any
+  filterOptions: {
+    brands: string[]
+    colors: Array<{ name: string; hexCode: string }>
+    priceRange: { min: number; max: number }
+    types: readonly ProductType[]
+    innerTypes: readonly InnerType[]
+    sizes: string[]
+  }
   initialFilters: FilterOptions
 }
 

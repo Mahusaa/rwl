@@ -56,7 +56,7 @@ export default function AboutPage() {
               About Rent with Love
             </h1>
             <p className="mb-8 text-lg text-neutral-600">
-              We're on a mission to make premium modest fashion accessible to everyone.
+              We&apos;re on a mission to make premium modest fashion accessible to everyone.
               Because every woman deserves to look and feel amazing, no matter the occasion.
             </p>
           </div>
@@ -79,12 +79,12 @@ export default function AboutPage() {
                   let them gather dust in their wardrobes. We knew there had to be a better way.
                 </p>
                 <p>
-                  Today, we're proud to offer a curated collection of premium hijab fashion that
+                  Today, we&apos;re proud to offer a curated collection of premium hijab fashion that
                   you can rent for a fraction of the retail price. From elegant abayas to stunning
-                  gamis and chic blazers, we've got your special moments covered.
+                  gamis and chic blazers, we&apos;ve got your special moments covered.
                 </p>
                 <p>
-                  But we're more than just a rental service. We're building a community of
+                  But we&apos;re more than just a rental service. We&apos;re building a community of
                   women who believe in sustainable fashion, smart spending, and looking fabulous
                   while doing it.
                 </p>

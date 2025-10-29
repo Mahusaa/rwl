@@ -94,9 +94,6 @@ export default function Navigation() {
                     href={link.href}
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 rounded-lg p-3 text-base font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
-                    style={{
-                      ['--hover-color' as any]: 'var(--brand-peachy)'
-                    }}
                     onMouseEnter={(e) => e.currentTarget.style.color = 'var(--brand-peachy)'}
                     onMouseLeave={(e) => e.currentTarget.style.color = ''}
                   >

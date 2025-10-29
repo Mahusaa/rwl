@@ -21,7 +21,7 @@ export default function ProductDetailClient({
   relatedProducts,
 }: ProductDetailClientProps) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null)
-  const hasDiscount = product.originalPrice && product.discountPercentage
+  const hasDiscount = !!(product.originalPrice && product.discountPercentage)
 
   return (
     <div className="bg-white py-4 md:py-8">

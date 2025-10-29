@@ -140,7 +140,7 @@ export default function FAQPage() {
             Frequently Asked Questions
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-neutral-600">
-            Find answers to common questions about renting with us. Can't find what you're looking for? Contact our support team.
+            Find answers to common questions about renting with us. Can&apos;t find what you&apos;re looking for? Contact our support team.
           </p>
         </div>
       </section>
@@ -204,7 +204,7 @@ export default function FAQPage() {
                 Still Have Questions?
               </h2>
               <p className="mb-6 text-neutral-600">
-                Our team is here to help! Get in touch and we'll respond as soon as possible.
+                Our team is here to help! Get in touch and we&apos;ll respond as soon as possible.
               </p>
               <Link href="/contact">
                 <Button size="lg" style={{ backgroundColor: 'var(--brand-peachy)', color: 'white' }}>

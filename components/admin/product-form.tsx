@@ -482,7 +482,7 @@ export default function ProductForm({ product, mode }: ProductFormProps) {
             </div>
           ) : (
             <p className="text-center text-sm text-neutral-600 py-8">
-              No variants added yet. Click "Add Variant" to create size + color combinations.
+              No variants added yet. Click &quot;Add Variant&quot; to create size + color combinations.
             </p>
           )}
         </CardContent>

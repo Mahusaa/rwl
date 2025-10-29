@@ -8,6 +8,7 @@ import AvailabilityChecker from "@/components/features/availability-checker"
 import ProductCard from "@/components/features/product-card"
 import { getProductById, getProducts } from "@/app/actions/products"
 import { ChevronLeft, Check, Package, Ruler, Palette } from "lucide-react"
+import { getUniqueSizes, getUniqueColors } from "@/types/product"
 
 interface ProductPageProps {
   params: Promise<{ id: string }>
@@ -118,7 +119,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <div className="flex items-center gap-2 text-green-600">
                   <Check className="h-5 w-5" />
                   <span className="font-medium">
-                    Available ({product.stock} in stock)
+                    Available ({product.totalStock} in stock)
                   </span>
                 </div>
               ) : (
@@ -144,13 +145,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <h2 className="font-semibold text-neutral-900">Available Sizes</h2>
               </div>
               <div className="flex flex-wrap gap-2">
-                {product.sizes.map((size) => (
+                {getUniqueSizes(product.variants).map((size) => (
                   <Badge
-                    key={size.name}
-                    variant={size.available ? "default" : "outline"}
-                    className={size.available ? "" : "opacity-50"}
+                    key={size}
+                    variant="default"
                   >
-                    {size.name}
+                    {size}
                   </Badge>
                 ))}
               </div>
@@ -165,7 +165,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </h2>
               </div>
               <div className="flex flex-wrap gap-3">
-                {product.colors.map((color) => (
+                {getUniqueColors(product.variants).map((color) => (
                   <div key={color.name} className="flex items-center gap-2">
                     <div
                       className="h-8 w-8 rounded-full border-2 border-neutral-300"

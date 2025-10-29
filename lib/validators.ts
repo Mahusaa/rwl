@@ -17,6 +17,15 @@ export const colorSchema = z.object({
   hexCode: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
 })
 
+export const productVariantSchema = z.object({
+  id: z.string(),
+  size: z.string(),
+  color: z.string(),
+  colorHex: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  stock: z.number().int().nonnegative("Stock must be non-negative"),
+  isAvailable: z.boolean(),
+})
+
 // Admin: Create product
 export const createProductSchema = z.object({
   name: z.string().min(1, "Product name is required"),
@@ -26,10 +35,8 @@ export const createProductSchema = z.object({
   originalPrice: z.number().positive().optional(),
   type: productTypeSchema,
   inner: innerTypeSchema,
-  sizes: z.array(z.string()).min(1, "At least one size is required"),
-  colors: z.array(colorSchema).min(1, "At least one color is required"),
+  variants: z.array(productVariantSchema).min(1, "At least one variant is required"),
   images: z.array(z.string()).min(1, "At least one image is required"),
-  stock: z.number().int().nonnegative("Stock must be non-negative").default(0),
 })
 
 // Admin: Update product
@@ -56,6 +63,7 @@ export const filterOptionsSchema = z.object({
 // User: Check availability (read-only)
 export const availabilityCheckSchema = z.object({
   productId: z.string(),
+  variantId: z.string().optional(),
   startDate: z.string(),
   endDate: z.string(),
 })
@@ -63,6 +71,7 @@ export const availabilityCheckSchema = z.object({
 // Admin: Create rental period (mark as rented)
 export const createRentalPeriodSchema = z.object({
   productId: z.string(),
+  variantId: z.string(),
   startDate: z.string(),
   endDate: z.string(),
   renterId: z.string().optional(),

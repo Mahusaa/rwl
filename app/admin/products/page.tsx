@@ -75,7 +75,7 @@ export default async function AdminProductsPage() {
                     </div>
                   )}
                 </TableCell>
-                <TableCell>{product.stock}</TableCell>
+                <TableCell>{product.totalStock}</TableCell>
                 <TableCell>
                   <Badge
                     variant={product.isAvailable ? "default" : "destructive"}

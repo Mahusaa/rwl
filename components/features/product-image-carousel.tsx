@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -21,16 +21,7 @@ export default function ProductImageCarousel({
   discountPercentage,
 }: ProductImageCarouselProps) {
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0)
   const THUMBNAILS_TO_SHOW = 4
-
-  // Update thumbnail window when selected index changes
-  useEffect(() => {
-    // Calculate which thumbnail window should be shown
-    const windowIndex = Math.floor(selectedIndex / THUMBNAILS_TO_SHOW)
-    const newStartIndex = windowIndex * THUMBNAILS_TO_SHOW
-    setThumbnailStartIndex(newStartIndex)
-  }, [selectedIndex])
 
   const handlePrevious = () => {
     setSelectedIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
@@ -43,6 +34,10 @@ export default function ProductImageCarousel({
   const handleThumbnailClick = (index: number) => {
     setSelectedIndex(index)
   }
+
+  // Calculate which thumbnail window should be shown based on selected index
+  const windowIndex = Math.floor(selectedIndex / THUMBNAILS_TO_SHOW)
+  const thumbnailStartIndex = windowIndex * THUMBNAILS_TO_SHOW
 
   // Get current thumbnails to display
   const visibleThumbnails = images.slice(

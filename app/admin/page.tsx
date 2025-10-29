@@ -89,7 +89,7 @@ export default async function AdminDashboard() {
             <div className="text-2xl font-bold">
               Rp{" "}
               {products
-                .reduce((sum, p) => sum + p.price * p.stock, 0)
+                .reduce((sum, p) => sum + p.price * p.totalStock, 0)
                 .toLocaleString("id-ID")}
             </div>
             <p className="text-xs text-neutral-600">Inventory value</p>
