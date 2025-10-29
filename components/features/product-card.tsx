@@ -17,7 +17,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
     <Link href={`/products/${product.id}`}>
       <Card
         className={cn(
-          "group flex h-full flex-col overflow-hidden transition-all hover:shadow-lg",
+          "group flex h-full flex-col overflow-hidden p-0 transition-all hover:shadow-lg",
           !product.isAvailable && "opacity-60",
           className
         )}
@@ -39,15 +39,19 @@ export default function ProductCard({ product, className }: ProductCardProps) {
                 {product.discountPercentage}% OFF
               </Badge>
             )}
-            {product.inner === "Hijab" && (
-              <Badge variant="secondary" style={{ backgroundColor: 'var(--brand-charcoal)', color: 'white' }}>
-                Hijab Friendly
-              </Badge>
-            )}
             {!product.isAvailable && (
               <Badge variant="destructive">Not Available</Badge>
             )}
           </div>
+
+          {/* Hijab Friendly Ribbon - Diagonal */}
+          {product.inner === "Hijab" && (
+            <div className="absolute -right-8 top-6 w-32 rotate-45 overflow-hidden text-center">
+              <div style={{ backgroundColor: 'var(--brand-charcoal)' }} className="py-1 text-xs font-semibold text-white shadow-md">
+                Hijab Friendly
+              </div>
+            </div>
+          )}
 
           {/* Stock indicator */}
           {product.isAvailable && product.totalStock <= 3 && product.totalStock > 0 && (

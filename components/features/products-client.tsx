@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useTransition } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useState, useMemo, useCallback, useRef, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import ProductCard from "@/components/features/product-card"
 import ProductFilter from "@/components/features/product-filter"
 import ProductSort from "@/components/features/product-sort"
@@ -11,78 +11,184 @@ import type { Product, FilterOptions, SortOption } from "@/types/product"
 interface ProductsClientProps {
   initialProducts: Product[]
   filterOptions: any
+  initialFilters: FilterOptions
 }
 
 export default function ProductsClient({
   initialProducts,
   filterOptions,
+  initialFilters,
 }: ProductsClientProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const [isPending, startTransition] = useTransition()
+  const [filters, setFilters] = useState<FilterOptions>(initialFilters)
+  const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-  const [filters, setFilters] = useState<FilterOptions>({
-    search: searchParams.get("search") || undefined,
-    sortBy: (searchParams.get("sortBy") as SortOption) || undefined,
-    showAvailableOnly: searchParams.get("available") === "true",
-  })
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (updateTimeoutRef.current) {
+        clearTimeout(updateTimeoutRef.current)
+      }
+    }
+  }, [])
 
-  const updateURL = (newFilters: FilterOptions) => {
-    const params = new URLSearchParams()
+  // Client-side filtering and sorting
+  const filteredProducts = useMemo(() => {
+    let products = [...initialProducts]
 
-    if (newFilters.search) params.set("search", newFilters.search)
-    if (newFilters.sortBy) params.set("sortBy", newFilters.sortBy)
-    if (newFilters.showAvailableOnly) params.set("available", "true")
-    if (newFilters.brands?.length) params.set("brands", newFilters.brands.join(","))
-    if (newFilters.minPrice) params.set("minPrice", newFilters.minPrice.toString())
-    if (newFilters.maxPrice) params.set("maxPrice", newFilters.maxPrice.toString())
-    if (newFilters.sizes?.length) params.set("sizes", newFilters.sizes.join(","))
-    if (newFilters.colors?.length) params.set("colors", newFilters.colors.join(","))
-    if (newFilters.types?.length) params.set("types", newFilters.types.join(","))
-    if (newFilters.inner?.length) params.set("inner", newFilters.inner.join(","))
+    // Search filter
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase()
+      products = products.filter(
+        (p) =>
+          p.name.toLowerCase().includes(searchLower) ||
+          p.brand.toLowerCase().includes(searchLower) ||
+          p.type.toLowerCase().includes(searchLower)
+      )
+    }
 
-    startTransition(() => {
-      router.push(`/products?${params.toString()}`, { scroll: false })
+    // Availability filter
+    if (filters.showAvailableOnly) {
+      products = products.filter((p) => p.isAvailable)
+    }
+
+    // Brand filter
+    if (filters.brands?.length) {
+      products = products.filter((p) => filters.brands!.includes(p.brand))
+    }
+
+    // Type filter
+    if (filters.types?.length) {
+      products = products.filter((p) => filters.types!.includes(p.type))
+    }
+
+    // Inner type filter
+    if (filters.inner?.length) {
+      products = products.filter((p) => filters.inner!.includes(p.inner))
+    }
+
+    // Size filter
+    if (filters.sizes?.length) {
+      products = products.filter((p) =>
+        p.variants.some((variant) => filters.sizes!.includes(variant.size))
+      )
+    }
+
+    // Color filter
+    if (filters.colors?.length) {
+      products = products.filter((p) =>
+        p.variants.some((variant) => filters.colors!.includes(variant.color))
+      )
+    }
+
+    // Price range filter
+    if (filters.minPrice !== undefined) {
+      products = products.filter((p) => p.price >= filters.minPrice!)
+    }
+    if (filters.maxPrice !== undefined) {
+      products = products.filter((p) => p.price <= filters.maxPrice!)
+    }
+
+    // Sorting
+    if (filters.sortBy) {
+      switch (filters.sortBy) {
+        case "name-asc":
+          products.sort((a, b) => a.name.localeCompare(b.name))
+          break
+        case "name-desc":
+          products.sort((a, b) => b.name.localeCompare(a.name))
+          break
+        case "price-asc":
+          products.sort((a, b) => a.price - b.price)
+          break
+        case "price-desc":
+          products.sort((a, b) => b.price - a.price)
+          break
+        case "newest":
+          products.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          break
+      }
+    }
+
+    return products
+  }, [initialProducts, filters])
+
+  const updateURL = useCallback((newFilters: FilterOptions) => {
+    // Clear any existing timeout
+    if (updateTimeoutRef.current) {
+      clearTimeout(updateTimeoutRef.current)
+    }
+
+    // Debounce URL updates to prevent excessive re-renders
+    updateTimeoutRef.current = setTimeout(() => {
+      const params = new URLSearchParams()
+
+      if (newFilters.search) params.set("search", newFilters.search)
+      if (newFilters.sortBy) params.set("sortBy", newFilters.sortBy)
+      if (newFilters.showAvailableOnly) params.set("available", "true")
+      if (newFilters.brands?.length) params.set("brands", newFilters.brands.join(","))
+      if (newFilters.minPrice) params.set("minPrice", newFilters.minPrice.toString())
+      if (newFilters.maxPrice) params.set("maxPrice", newFilters.maxPrice.toString())
+      if (newFilters.sizes?.length) params.set("sizes", newFilters.sizes.join(","))
+      if (newFilters.colors?.length) params.set("colors", newFilters.colors.join(","))
+      if (newFilters.types?.length) params.set("types", newFilters.types.join(","))
+      if (newFilters.inner?.length) params.set("inner", newFilters.inner.join(","))
+
+      const url = params.toString() ? `/products?${params.toString()}` : '/products'
+      router.replace(url, { scroll: false })
+    }, 500) // Wait 500ms before updating URL
+  }, [router])
+
+  const handleFilterChange = useCallback((newFilters: FilterOptions) => {
+    setFilters(newFilters)
+    updateURL(newFilters)
+  }, [updateURL])
+
+  const handleSortChange = useCallback((sortBy: SortOption) => {
+    setFilters(prev => {
+      const newFilters = { ...prev, sortBy }
+      updateURL(newFilters)
+      return newFilters
     })
-  }
+  }, [updateURL])
 
-  const handleFilterChange = (newFilters: FilterOptions) => {
-    setFilters(newFilters)
-    updateURL(newFilters)
-  }
-
-  const handleSortChange = (sortBy: SortOption) => {
-    const newFilters = { ...filters, sortBy }
-    setFilters(newFilters)
-    updateURL(newFilters)
-  }
-
-  const handleSearchChange = (search: string) => {
-    const newFilters = { ...filters, search }
-    setFilters(newFilters)
-    updateURL(newFilters)
-  }
+  const handleSearchChange = useCallback((search: string) => {
+    setFilters(prev => {
+      const newFilters = { ...prev, search }
+      updateURL(newFilters)
+      return newFilters
+    })
+  }, [updateURL])
 
   return (
     <>
       {/* Search and Sort Bar */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <ProductSearch value={filters.search} onChange={handleSearchChange} />
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-neutral-600">
-            {initialProducts.length}{" "}
-            {initialProducts.length === 1 ? "product" : "products"}
-          </span>
-          <ProductSort value={filters.sortBy} onChange={handleSortChange} />
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <div className="lg:hidden">
+            <ProductFilter
+              filters={filters}
+              onFilterChange={handleFilterChange}
+              filterOptions={filterOptions}
+            />
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-neutral-600">
+              {filteredProducts.length}{" "}
+              {filteredProducts.length === 1 ? "product" : "products"}
+            </span>
+            <ProductSort value={filters.sortBy} onChange={handleSortChange} />
+          </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-        {/* Sidebar Filter */}
-        <aside className="h-fit lg:sticky lg:top-20">
-          <div className="rounded-lg bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold">Filters</h2>
+      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+        {/* Desktop Sidebar Filter */}
+        <aside className="hidden h-fit lg:sticky lg:top-20 lg:block">
+          <div className="rounded-lg bg-white p-4 shadow-sm">
+            <h2 className="mb-4 font-semibold">Filters</h2>
             <ProductFilter
               filters={filters}
               onFilterChange={handleFilterChange}
@@ -93,11 +199,9 @@ export default function ProductsClient({
 
         {/* Products Grid */}
         <div>
-          {initialProducts.length > 0 ? (
-            <div
-              className={`grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 ${isPending ? "opacity-50" : ""}`}
-            >
-              {initialProducts.map((product) => (
+          {filteredProducts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+              {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>

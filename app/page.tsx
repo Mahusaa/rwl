@@ -18,12 +18,12 @@ export default async function HomePage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative py-20" style={{ background: 'linear-gradient(to bottom right, #FAF5F3, #FFF5F0, white)' }}>
+      <section className="relative py-3" style={{ background: 'linear-gradient(to bottom right, #FAF5F3, #FFF5F0, white)' }}>
         <div className="container mx-auto px-4">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             {/* Text Content */}
             <div className="space-y-6">
-              <h1 className="text-4xl font-bold leading-tight text-neutral-900 md:text-5xl lg:text-6xl">
+              <h1 className="font-display text-4xl font-bold leading-tight text-neutral-900 md:text-5xl lg:text-6xl">
                 Rent Beautiful
                 <br />
                 <span style={{ color: 'var(--brand-peachy)' }}>Hijab Fashion</span>
@@ -140,7 +140,7 @@ export default async function HomePage() {
         <div className="container mx-auto px-4">
           <div className="mb-8 flex items-center justify-between">
             <div>
-              <h2 className="text-3xl font-bold text-neutral-900">New Arrivals</h2>
+              <h2 className="font-display text-3xl font-bold text-neutral-900">New Arrivals</h2>
               <p className="mt-2 text-neutral-600">
                 Discover our latest collection of stunning pieces
               </p>
@@ -167,7 +167,7 @@ export default async function HomePage() {
           <div className="container mx-auto px-4">
             <div className="mb-8 flex items-center justify-between">
               <div>
-                <h2 className="text-3xl font-bold text-neutral-900">Hot Deals</h2>
+                <h2 className="font-display text-3xl font-bold text-neutral-900">Hot Deals</h2>
                 <p className="mt-2 text-neutral-600">
                   Limited time offers - rent now and save up to 30%
                 </p>
@@ -192,7 +192,7 @@ export default async function HomePage() {
       {/* CTA Section */}
       <section className="py-16 text-white" style={{ backgroundColor: 'var(--brand-charcoal)' }}>
         <div className="container mx-auto px-4 text-center">
-          <h2 className="mb-4 text-3xl font-bold">Ready to Look Stunning?</h2>
+          <h2 className="font-display mb-4 text-3xl font-bold">Ready to Look Stunning?</h2>
           <p className="mb-8 text-lg text-neutral-300">
             Browse our full collection and find your perfect outfit today
           </p>
