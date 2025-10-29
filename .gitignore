@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code
+.claude/
+.claude_code/
+.claudeignore
+
+# project documentation (internal)
+ARCHITECTURE.md
+CODING_STANDARDS.md
+INIT_DESIGN.md
+VARIANT_SYSTEM_COMPLETE.md
+VARIANT_UPDATE_STATUS.md
